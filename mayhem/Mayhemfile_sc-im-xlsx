@@ -1,0 +1,18 @@
+project: savantenvs/sc-im
+target: sc-im-xlsx
+
+# sc-im picks the reader from the input's extension (readfile() in src/file.c), so the input is
+# staged as input.xlsx in the writable cwd. Run headless: load, open_xlsx (libzip + libxml2), then export_delim, exit.
+# The afl-zip build puts mayhem/zip_input_main.c in front of upstream's main: it reads the input with
+# stdio first, so Mayhem sees the file read (libzip's own open was not recognised as input use).
+cmds:
+  - cmd: /mayhem/mayhem/build/afl-zip/sc-im input.xlsx --nocurses --nodebug --quit_afterload --export_csv
+    afl: true
+    filepath: input.xlsx
+    timeout: 5
+    env:
+      HOME: /tmp
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/sc-im-xlsx/testsuite

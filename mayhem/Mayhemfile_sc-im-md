@@ -1,0 +1,16 @@
+project: savantenvs/sc-im
+target: sc-im-md
+
+# sc-im picks the reader from the input's extension (readfile() in src/file.c), so the input is
+# staged as input.md in the writable cwd. Run headless: load, import_markdown, then export_delim, exit.
+cmds:
+  - cmd: /mayhem/mayhem/build/afl/sc-im input.md --nocurses --nodebug --quit_afterload --export_csv
+    afl: true
+    filepath: input.md
+    timeout: 5
+    env:
+      HOME: /tmp
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/sc-im-md/testsuite
